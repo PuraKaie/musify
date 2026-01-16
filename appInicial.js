@@ -140,15 +140,18 @@
     { id: 13, nombre: "In Utero", descripcion: "Nirvana (In Utero)", usuarioId: 2, canciones: [4, 5, 6] }
   ]
 
- let usuarioActual= null;
+let usuarioActual= null;
 let playlistSeleccionada= null;
 
 let formLogin = document.querySelector("#formLogin");
 let loginError = document.querySelector("#loginError");
 let vistaLogin = document.querySelector("#vistaPublica");
 let vistaPlaylist = document.querySelector("#vistaPlaylist");
+let btnLogout = document.querySelector("#btnLogout");
+let formRegistro = document.querySelector("#formRegistro");
 formLogin.addEventListener("submit", function(event){
 event.preventDefault();
+btnLogout.classList.remove("oculto");
 let loginUsuario = document.querySelector("#loginUsuario");
 let loginPassword = document.querySelector("#loginPassword");
 for(let i=0; i< usuarios.length; i++){
@@ -158,12 +161,85 @@ if(loginUsuario.value.toLowerCase() == usuarios[i].nombreUsuario.toLowerCase() &
    vistaLogin.classList.add("oculto");
    vistaPlaylist.classList.remove("oculto");
    renderizarPlaylist(obtenerPlaylistUsuarios(usuarioActual));
+   loginError.classList.add("oculto");
+   break;
 }else{
    loginError.classList.remove("oculto");
 
 }
-}//console.log(usuarioActual);
+}
 })
+/*3) LOGOUT
+      Al pulsar #btnLogout:
+      - volver a vista pública (Manejando la clase oculto)
+      - limpiar playlists y canciones renderizadas
+      - resetear estado global (las variables del apartado 1 todas a null)
+*/
+btnLogout.addEventListener("click", function(){
+   vistaLogin.classList.remove("oculto");
+   vistaPlaylist.classList.add("oculto");
+   contenedorPlaylist.innerHTML= "";
+   usuarioActual= null;
+   playlistSeleccionada= null;
+   btnLogout.classList.add("oculto");
+   loginError.classList.add("oculto");
+   registroOk.classList.add("oculto");
+   registroError.classList.add("oculto");
+   limpiarUI();
+});
+/*4) REGISTRO 
+      Al enviar el form #formRegistro:
+      - comprobar que regPassword y regPasswordRepetir coinciden
+      - comprobar que NO exista ya el nombreUsuario ni el email
+      - si está OK: crear usuario y añadirlo al array de usuarios
+      - mostrar #registroOk o #registroError según corresponda (con la clase oculto)
+      */
+formRegistro.addEventListener("submit", function(event){
+   event.preventDefault();
+   let regUsuario = document.querySelector("#regUsuario");
+   let regEmail = document.querySelector("#regEmail");
+   let regPassword = document.querySelector("#regPassword");
+   let regPasswordRepetir = document.querySelector("#regPasswordRepetir");
+   let registroOk = document.querySelector("#registroOk");
+   let registroError = document.querySelector("#registroError");
+   let existeUsuario = false;
+   let existeEmail = false;
+   for(let i=0; i< usuarios.length; i++){
+      if(regUsuario.value.toLowerCase() == usuarios[i].nombreUsuario.toLowerCase()){
+         existeUsuario = true;
+      }
+      if(regEmail.value.toLowerCase() == usuarios[i].email.toLowerCase()){
+         existeEmail = true;
+      }
+   }
+   if(regPassword.value != regPasswordRepetir.value){
+      registroError.classList.remove("oculto");
+      registroOk.classList.add("oculto");
+   }else if(existeUsuario){
+      registroError.classList.remove("oculto");
+      registroOk.classList.add("oculto");
+   }else if(existeEmail){
+      registroError.classList.remove("oculto");
+      registroOk.classList.add("oculto");
+   }else{
+      let nuevoUsuario = {
+         id: usuarios.length + 1,
+         nombreUsuario: regUsuario.value,
+         email: regEmail.value,
+         password: regPassword.value
+      };
+      usuarios.push(nuevoUsuario);
+      registroOk.classList.remove("oculto");
+      registroError.classList.add("oculto");
+   }
+});
+/*5) RENDERIZADO DE PLAYLISTS
+      Renderiza en #contenedorPlaylists SOLO las playlists del usuarioActual.
+      Cada playlist debe ser clicable y al hacer click:
+      - marcarse como activa (clase .activa)
+      - cargar y renderizar canciones de esa playlist en el panel central
+*/
+
 let contenedorPlaylist = document.querySelector("#contenedorPlaylists");
 
 /*<div class="item playlist-item" data-id="ID_PLAYLIST">
@@ -185,6 +261,11 @@ function renderizarPlaylist(pl){
    tarjetaPlaylist.classList.add("item");
    tarjetaPlaylist.classList.add("playlist-item");
    tarjetaPlaylist.dataset.id = pl[i].id;
+   if (i == 0){
+      tarjetaPlaylist.classList.add("activa");
+      
+      renderCanciones(obtenerCancionesDePlaylist(pl[0]));
+    }
    tarjetaPlaylist.innerHTML = `
          <div style="min-width:0;">
          <div class="item__title">${pl[i].nombre}</div>
@@ -192,27 +273,52 @@ function renderizarPlaylist(pl){
       </div>`;
       contenedorPlaylist.append(tarjetaPlaylist);
    tarjetaPlaylist.addEventListener("click", function(e){
+      limpiarUI();
       let tarjetaActivaActual = document.querySelector(".activa");
-      console.log(tarjetaActivaActual);
       if(tarjetaActivaActual) {
          tarjetaActivaActual.classList.remove("activa");
       }
-      
-      
       this.classList.add("activa");
+
+      let playlistSeleccionada = playlists.find((p)=> p.id == parseInt(this.dataset.id));
+      
+      renderCanciones(obtenerCancionesDePlaylist(playlistSeleccionada));
+      
+      
       
     });
-    if (i == 0){
-      tarjetaPlaylist.classList.add("activa");
-    }
-   
-}
-}
- //  
-   
     
+  
+   
+}
 
-    
-     
-     
+
+}
+function obtenerCancionesDePlaylist(playlist){
+   let cancionesPlaylist = canciones.filter((c)=> playlist.canciones.includes(c.id));
+   return cancionesPlaylist;
+}
+let contenedorCancionesPlaylist = document.querySelector("#contenedorCancionesPlaylist");
+function renderCanciones(canciones){
+    for(let i=0; i< canciones.length; i++){
+   let tarjetaCancion = document.createElement("div");
+   tarjetaCancion.classList.add("item");
+   tarjetaCancion.classList.add("item-cancion");
+   tarjetaCancion.dataset.id = canciones[i].id;
+   tarjetaCancion.innerHTML = `
+     <div class="item item-cancion" data-id="${canciones[i].id}">
+        <div style="min-width:0;">
+          <div class="item__title">${canciones[i].titulo}</div>
+          <div class="item__sub">${canciones[i].artista}</div>
+        </div>
+        <button class="btn btn--ghost">▶</button>
+      </div>
+      `;
+      contenedorCancionesPlaylist.append(tarjetaCancion);
+
+    }}
+
+    function limpiarUI(){
+      contenedorCancionesPlaylist.innerHTML= "";
+    }
     
