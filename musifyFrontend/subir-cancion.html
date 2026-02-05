@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Subir canción - Musify</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar__left">
+    <h1 class="logo">Musify</h1>
+  </div>
+
+  <div class="topbar__right">
+    <a class="btn btn--ghost" href="index.html">← Volver</a>
+  </div>
+</header>
+
+<main class="layout" style="grid-template-columns: 1fr;">
+  <section class="panel panel--main" style="min-height: auto;">
+    <h2>Subir canción</h2>
+    <p class="muted">Rellena los datos y selecciona el archivo de audio (MP3)</p>
+
+    <div class="card" style="max-width: 720px;">
+      <form id="formSubirCancion" class="form">
+
+        <label>
+          Título
+          <input id="titulo" type="text" required />
+        </label>
+
+        <label>
+          Artista
+          <input id="artista" type="text" required />
+        </label>
+
+        <label>
+          Álbum
+          <input id="album" type="text" />
+        </label>
+
+        <label>
+          Audio (MP3)
+          <input id="audioFile" type="file" accept="audio/mpeg" required />
+        </label>
+
+        <label>
+          Imagen
+          <input id="imgFile" type="file" accept="image/*" />
+        </label>
+
+        <button class="btn" type="submit">Subir</button>
+
+        <p id="msgOk" class="muted oculto"></p>
+        <p id="msgError" class="error oculto"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<script src="subir-cancion.js"></script>
+</body>
+</html>
